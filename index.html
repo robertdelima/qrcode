@@ -100,14 +100,32 @@
             <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
             </svg>
-            Conteúdo do QR Code
+            Tipo de Link e Conteúdo
           </h2>
 
+          <!-- Link Mode Switcher -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 mb-5">
+            <button
+              type="button"
+              id="modeFixedBtn"
+              onclick="setLinkMode('fixed')"
+              class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+              Link Fixo
+            </button>
+            <button
+              type="button"
+              id="modeDynamicBtn"
+              onclick="setLinkMode('dynamic')"
+              class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Link Editável (GitHub)
+            </button>
+          </div>
+
           <div class="space-y-4">
-            <!-- URL/Text Input -->
-            <div>
+            <!-- Fixed Mode Input -->
+            <div id="fixedModeFields">
               <label for="qrInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                Link ou Texto *
+                Link ou Texto Fixo *
               </label>
               <div class="relative">
                 <input 
@@ -126,6 +144,81 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                   </svg>
                 </button>
+              </div>
+            </div>
+
+            <!-- Dynamic GitHub Mode Fields -->
+            <div id="dynamicModeFields" class="hidden space-y-4">
+              <div>
+                <label for="masterUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  Link Mestre (GitHub Pages) *
+                </label>
+                <input 
+                  type="text" 
+                  id="masterUrlInput" 
+                  value="https://robertdelima.github.io/qrcode/r"
+                  placeholder="https://robertdelima.github.io/qrcode/r" 
+                  class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all text-sm"
+                  oninput="handleDynamicChange()"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="idInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    ID do Link no links.json *
+                  </label>
+                  <input 
+                    type="text" 
+                    id="idInput" 
+                    placeholder="ex: meu-qr" 
+                    class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all text-sm"
+                    oninput="handleDynamicChange()"
+                  />
+                </div>
+
+                <div>
+                  <label for="githubEditUrlInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    URL de Edição do links.json
+                  </label>
+                  <input 
+                    type="text" 
+                    id="githubEditUrlInput" 
+                    value="https://github.com/robertdelima/qrcode/edit/main/links.json"
+                    placeholder="https://github.com/robertdelima/qrcode/edit/main/links.json" 
+                    class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all text-sm"
+                    oninput="saveGithubConfigLocal()"
+                  />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Link Fixo Gerado no QR Code
+                  </span>
+                  <button type="button" onclick="copyMasterQrUrl()" class="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-500 underline">
+                    Copiar link do QR
+                  </button>
+                </div>
+                <p id="masterQrPreview" class="text-xs font-mono break-all text-slate-700 dark:text-slate-300">
+                  Preencha o ID para gerar o link...
+                </p>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onclick="openGithubJsonEditor()"
+                    class="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                    <span>Editar links.json no GitHub</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="copyJsonSnippet()"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+                    Copiar linha JSON
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -254,14 +347,25 @@
   </footer>
 
   <script>
-    // State management & High Performance Caching
     let cachedMatrix = null;
     let cachedText = '';
     let animFrameId = null;
     let userHasManuallyEditedTitle = false;
+    let linkMode = 'fixed'; // 'fixed' | 'dynamic'
 
-    // Elements
+    const DEFAULT_MASTER_URL = 'https://robertdelima.github.io/qrcode/r';
+    const DEFAULT_EDIT_URL = 'https://github.com/robertdelima/qrcode/edit/main/links.json';
+    const GH_CFG_KEY = 'qr_studio_github_master_v1';
+
     const qrInput = document.getElementById('qrInput');
+    const masterUrlInput = document.getElementById('masterUrlInput');
+    const idInput = document.getElementById('idInput');
+    const githubEditUrlInput = document.getElementById('githubEditUrlInput');
+    const masterQrPreview = document.getElementById('masterQrPreview');
+    const fixedModeFields = document.getElementById('fixedModeFields');
+    const dynamicModeFields = document.getElementById('dynamicModeFields');
+    const modeFixedBtn = document.getElementById('modeFixedBtn');
+    const modeDynamicBtn = document.getElementById('modeDynamicBtn');
     const titleInput = document.getElementById('titleInput');
     const clearBtn = document.getElementById('clearBtn');
     const fgColorInput = document.getElementById('fgColorInput');
@@ -275,7 +379,6 @@
     const shareBtn = document.getElementById('shareBtn');
     const autoDetectedBadge = document.getElementById('autoDetectedBadge');
 
-    // Theme initialization
     function initTheme() {
       if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
         document.documentElement.classList.remove('dark');
@@ -293,7 +396,99 @@
       document.getElementById('moonIcon').classList.toggle('hidden', isDark);
     }
 
-    // Infer title automatically from URL
+    function loadGithubConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
+        masterUrlInput.value = cfg.masterUrl || DEFAULT_MASTER_URL;
+        githubEditUrlInput.value = cfg.editUrl || DEFAULT_EDIT_URL;
+      } catch {
+        masterUrlInput.value = DEFAULT_MASTER_URL;
+        githubEditUrlInput.value = DEFAULT_EDIT_URL;
+      }
+    }
+
+    function saveGithubConfigLocal() {
+      const cfg = {
+        masterUrl: masterUrlInput.value.trim() || DEFAULT_MASTER_URL,
+        editUrl: githubEditUrlInput.value.trim() || DEFAULT_EDIT_URL
+      };
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function buildMasterQrUrl() {
+      const base = (masterUrlInput.value.trim() || DEFAULT_MASTER_URL);
+      const id = idInput.value.trim().replace(/^\/+|\/+$/g, '');
+      if (!base || !id) return '';
+
+      if (base.includes('?')) {
+        return `${base}&id=${encodeURIComponent(id)}`;
+      }
+      const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+      return `${normalizedBase}?id=${encodeURIComponent(id)}`;
+    }
+
+    function getActiveQRPayload() {
+      if (linkMode === 'dynamic') {
+        return buildMasterQrUrl();
+      }
+      return qrInput.value.trim();
+    }
+
+    function setLinkMode(mode) {
+      linkMode = mode;
+      const isFixed = mode === 'fixed';
+
+      fixedModeFields.classList.toggle('hidden', !isFixed);
+      dynamicModeFields.classList.toggle('hidden', isFixed);
+
+      modeFixedBtn.className = isFixed
+        ? 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm'
+        : 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+      modeDynamicBtn.className = !isFixed
+        ? 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm'
+        : 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+      if (!isFixed) {
+        handleDynamicChange();
+      } else {
+        handleInputChange();
+      }
+    }
+
+    function handleDynamicChange() {
+      saveGithubConfigLocal();
+      const url = buildMasterQrUrl();
+      masterQrPreview.textContent = url || 'Preencha o ID para gerar o link...';
+
+      const id = idInput.value.trim();
+      if ((!userHasManuallyEditedTitle || titleInput.value.trim() === '') && id) {
+        titleInput.value = `${id}`;
+        autoDetectedBadge.classList.remove('hidden');
+      }
+
+      scheduleRender();
+    }
+
+    function copyMasterQrUrl() {
+      const url = buildMasterQrUrl();
+      if (!url) {
+        showToast('Preencha o ID primeiro.', 'info');
+        return;
+      }
+      copyToClipboard(url);
+    }
+
+    function openGithubJsonEditor() {
+      const editUrl = githubEditUrlInput.value.trim() || DEFAULT_EDIT_URL;
+      window.open(editUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyJsonSnippet() {
+      const id = idInput.value.trim() || 'meu-qr';
+      copyToClipboard(`"${id}": "https://exemplo.com"`);
+    }
+
     function extractTitleFromUrl(text) {
       if (!text) return '';
       let urlStr = text.trim();
@@ -346,13 +541,11 @@
       }
     }
 
-    // High performance Bit-Matrix QR Code Generator using qrcode-generator
     function getQRBitMatrix(text) {
       if (text === cachedText && cachedMatrix) {
         return cachedMatrix;
       }
       try {
-        // Automatic type detection & high error correction (H)
         const qr = qrcode(0, 'H');
         qr.addData(text);
         qr.make();
@@ -375,7 +568,6 @@
       }
     }
 
-    // Fast Input Handler with RAF Scheduling
     function handleInputChange() {
       const val = qrInput.value.trim();
       clearBtn.classList.toggle('hidden', val.length === 0);
@@ -400,12 +592,9 @@
       scheduleRender();
     }
 
-    // Instant Color Update via Direct Canvas Repaint
     function handleInstantColorChange() {
       fgColorHex.innerText = fgColorInput.value.toUpperCase();
       bgColorHex.innerText = bgColorInput.value.toUpperCase();
-      
-      // Request an immediate frame repaint for 60fps color drag performance
       scheduleRender();
     }
 
@@ -433,7 +622,6 @@
       scheduleRender();
     }
 
-    // Multi-line Text Wrapping Helper for Canvas
     function wrapText(ctx, text, maxWidth) {
       const words = text.split(' ');
       const lines = [];
@@ -457,9 +645,8 @@
       return lines;
     }
 
-    // Ultra-Fast Direct Canvas Repaint
     function renderCanvasFast() {
-      const text = qrInput.value.trim();
+      const text = getActiveQRPayload();
       
       if (!text) {
         const ctx = qrCanvas.getContext('2d');
@@ -482,9 +669,6 @@
 
       const moduleCount = matrix.length;
       const targetQRSize = 300;
-      const margin = 16; 
-      
-      // Determine module size
       const cellSize = targetQRSize / moduleCount;
       const qrActualSize = cellSize * moduleCount;
       const padding = 24;
@@ -505,7 +689,6 @@
       const textSectionHeight = lines.length > 0 ? (lines.length * lineHeight) + 12 : 0;
       const canvasHeight = qrActualSize + (padding * 2) + textSectionHeight;
 
-      // Adjust canvas resolution
       if (qrCanvas.width !== canvasWidth || qrCanvas.height !== canvasHeight) {
         qrCanvas.width = canvasWidth;
         qrCanvas.height = canvasHeight;
@@ -514,11 +697,9 @@
       const fgColor = fgColorInput.value;
       const bgColor = bgColorInput.value;
 
-      // 1. Fill background
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-      // 2. Draw QR Bit-matrix directly
       ctx.fillStyle = fgColor;
       for (let r = 0; r < moduleCount; r++) {
         for (let c = 0; c < moduleCount; c++) {
@@ -532,7 +713,6 @@
         }
       }
 
-      // 3. Draw Multi-line Title text if active
       if (lines.length > 0) {
         ctx.fillStyle = fgColor;
         ctx.font = '600 15px Inter, sans-serif';
@@ -546,7 +726,6 @@
       }
     }
 
-    // Helper: Sanitize string for valid filename
     function getSanitizedFileName() {
       const title = titleInput.value.trim();
       if (title) {
@@ -555,7 +734,6 @@
       return 'QRCode.png';
     }
 
-    // Download PNG
     function downloadImage() {
       if (!qrCanvas.width) return;
 
@@ -570,10 +748,10 @@
       showToast('Imagem baixada com sucesso!', 'check');
     }
 
-    // Share API / Fallback
     async function shareQRCode() {
       if (!qrCanvas.width) return;
 
+      const activePayload = getActiveQRPayload();
       try {
         const fileName = getSanitizedFileName();
         const blob = await new Promise((resolve) => qrCanvas.toBlob(resolve, 'image/png'));
@@ -587,18 +765,17 @@
           });
           showToast('Compartilhado com sucesso!', 'share');
         } else if (navigator.clipboard) {
-          copyToClipboard(qrInput.value);
+          copyToClipboard(activePayload);
         } else {
           showToast('Compartilhamento não suportado. Use o botão Baixar.', 'info');
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          copyToClipboard(qrInput.value);
+          copyToClipboard(activePayload);
         }
       }
     }
 
-    // Copy fallback
     function copyToClipboard(text) {
       const dummy = document.createElement('input');
       document.body.appendChild(dummy);
@@ -609,7 +786,6 @@
       showToast('Link copiado para a área de transferência!', 'check');
     }
 
-    // Toast notification function
     function showToast(message, iconType = 'info') {
       const toast = document.getElementById('toast');
       const toastMessage = document.getElementById('toastMessage');
@@ -636,9 +812,9 @@
       }, 3000);
     }
 
-    // Init page
     window.onload = function() {
       initTheme();
+      loadGithubConfig();
     };
   </script>
 </body>
