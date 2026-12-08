@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecionando...</title>
+</head>
+<body>
+  <p>Redirecionando...</p>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const id = (params.get('id') || params.get('slug') || '').trim();
+      const fallback = 'https://google.com';
+
+      if (!id) {
+        window.location.replace(fallback);
+        return;
+      }
+
+      try {
+        // Evita cache antigo ao editar links.json no GitHub
+        const res = await fetch(`../links.json?v=${Date.now()}`, { cache: 'no-store' });
+        const map = await res.json();
+        const rawTarget = (map[id] || '').trim();
+
+        if (!rawTarget) {
+          window.location.replace(fallback);
+          return;
+        }
+
+        const safeTarget = /^https?:\/\//i.test(rawTarget) ? rawTarget : 'https://' + rawTarget;
+        window.location.replace(safeTarget);
+      } catch (e) {
+        window.location.replace(fallback);
+      }
+    })();
+  </script>
+</body>
+</html>
